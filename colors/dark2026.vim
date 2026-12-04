@@ -1,4 +1,6 @@
 " Adapted from  https://github.com/D0nw0r/dark2026.nvim/tree/master
+" Hybrid of nvim default theme and vscode dark2026
+" Only the syntax highlights are applied. Base colors retained from nvim_default
 " Original work in lua: MIT License
 "     
 "     Copyright (c) 2026 D0nw0r
@@ -60,6 +62,19 @@ function! s:sethl(group, fg, bg, sp, style)
     endif
 
     execute 'hi! ' . a:group . ' guifg=' . l:guifg . ' ctermfg=' . l:ctermfg . ' guibg=' . l:guibg . ' ctermbg=' . l:ctermbg . ' ' . a:style
+endfunction
+
+" Set colors, but leave bg unchanged
+function! s:sethl_nobg(group, fg, bg, sp, style)
+    " Collect foreground colors
+    let l:guifg = get(a:fg, 'guicolor', 'NONE')
+    if &t_Co >= 256
+        let l:ctermfg = get(a:fg, 'term256color', 'NONE')
+    else
+        let l:ctermfg = get(a:fg, 'term16color', 'NONE')
+    endif
+
+    execute 'hi! ' . a:group . ' guifg=' . l:guifg . ' ctermfg=' . l:ctermfg . ' ' . a:style
 endfunction
 
 " --------------------------------------------------------------------------------------------------\
@@ -142,63 +157,8 @@ if exists("syntax_on")
 endif
 highlight clear
 set background=dark
-let g:colors_name = "dark2026"
-
-
-" Editor / UI
-"            Group                  Foreground      Background      Special Color       Style
-call s:sethl('Normal',              s:fg,           s:bg,           s:nocolor,          s:normal)
-call s:sethl('NormalNC',            s:fg,           s:bg,           s:nocolor,          s:normal)
-call s:sethl('NormalFloat',         s:fg,           s:bg_menu,      s:nocolor,          s:normal)
-call s:sethl('FloatBorder',         s:border_alt,   s:bg_menu,      s:nocolor,          s:normal)
-call s:sethl('FloatTitle',          s:fg_alt,       s:bg_menu,      s:nocolor,          s:bold)
-call s:sethl('NonText',             s:fg_muted,     s:nocolor,      s:nocolor,          s:normal)
-call s:sethl('EndOfBuffer',         s:bg,           s:nocolor,      s:nocolor,          s:normal)
-call s:sethl('Whitespace',          s:fg_muted,     s:nocolor,      s:nocolor,          s:normal)
-call s:sethl('SpecialKey',          s:fg_muted,     s:nocolor,      s:nocolor,          s:normal)
-call s:sethl('Conceal',             s:fg_dim,       s:nocolor,      s:nocolor,          s:normal)
-
-call s:sethl('Cursor',              s:bg,           s:fg,           s:nocolor,          s:normal)
-call s:sethl('CursorLine',          s:nocolor,      s:bg_line,      s:nocolor,          s:normal)
-call s:sethl('CursorColumn',        s:nocolor,      s:bg_line,      s:nocolor,          s:normal)
-call s:sethl('ColorColumn',         s:nocolor,      s:bg_line,      s:nocolor,          s:normal)
-
-call s:sethl('LineNr',              s:fg_muted,     s:nocolor,      s:nocolor,          s:normal)
-call s:sethl('CursorLineNr',        s:fg_alt,       s:nocolor,      s:nocolor,          s:bold)
-call s:sethl('SignColumn',          s:nocolor,      s:bg,           s:nocolor,          s:normal)
-call s:sethl('FoldColumn',          s:fg_muted,     s:bg,           s:nocolor,          s:normal)
-call s:sethl('Folded',              s:fg_dim,       s:bg_line,      s:nocolor,          s:normal)
-
-call s:sethl('Visual',              s:nocolor,      s:bg_select,    s:nocolor,          s:normal)
-call s:sethl('VisualNOS',           s:nocolor,      s:bg_select,    s:nocolor,          s:normal)
-call s:sethl('Search',              s:fg,           s:bg_select,    s:nocolor,          s:normal)
-call s:sethl('IncSearch',           s:white,        s:accent,       s:nocolor,          s:normal)
-call s:sethl('CurSearch',           s:white,        s:accent,       s:nocolor,          s:normal)
-call s:sethl('MatchParen',          s:accent_alt,   s:nocolor,      s:nocolor,          s:boldunderline)
-
-call s:sethl('StatusLine',          s:fg_dim,       s:bg_alt,       s:nocolor,          s:normal)
-call s:sethl('StatusLineNC',        s:fg_muted,     s:bg_alt,       s:nocolor,          s:normal)
-call s:sethl('WinSeparator',        s:border,       s:bg,           s:nocolor,          s:normal)
-call s:sethl('VertSplit',           s:border,       s:bg,           s:nocolor,          s:normal)
-
-call s:sethl('TabLine',             s:fg_dim,       s:bg_alt,       s:nocolor,          s:normal)
-call s:sethl('TabLineFill',         s:nocolor,      s:bg_alt,       s:nocolor,          s:normal)
-call s:sethl('TabLineSel',          s:fg_alt,       s:bg,           s:accent,           s:underline)
-
-
-" Popup menus / completion
-"            Group                  Foreground      Background      Special Color       Style
-call s:sethl('Pmenu',               s:fg,           s:bg_menu,      s:nocolor,          s:normal)
-call s:sethl('PmenuSel',            s:fg_alt,       s:accent_dim,   s:nocolor,          s:normal)
-call s:sethl('PmenuSbar',           s:nocolor,      s:bg_line,      s:nocolor,          s:normal)
-call s:sethl('PmenuThumb',          s:nocolor,      s:fg_muted,     s:nocolor,          s:normal)
-call s:sethl('PmenuKind',           s:func,         s:bg_menu,      s:nocolor,          s:normal)
-call s:sethl('PmenuKindSel',        s:func,         s:accent_dim,   s:nocolor,          s:normal)
-call s:sethl('PmenuExtra',          s:fg_dim,       s:bg_menu,      s:nocolor,          s:normal)
-call s:sethl('PmenuExtraSel',       s:fg_alt,       s:accent_dim,   s:nocolor,          s:normal)
-call s:sethl('PmenuMatch',          s:accent_alt,   s:nocolor,      s:nocolor,          s:bold)
-call s:sethl('PmenuMatchSel',       s:accent_alt,   s:accent_dim,   s:nocolor,          s:bold)
-call s:sethl('WildMenu',            s:fg_alt,       s:accent_dim,   s:nocolor,          s:normal)
+execute 'source' expand('<sfile>:p:h') . '/nvim_default.vim'
+let g:colors_name = "dark2026_alt"
 
 
 " Messages
@@ -335,7 +295,7 @@ if has('nvim')
     call s:sethl('@markup.list',                s:keyword,      s:nocolor,      s:nocolor,          s:normal)
     call s:sethl('@markup.quote',               s:comment,      s:nocolor,      s:nocolor,          s:normal)
     call s:sethl('@markup.raw',                 s:string,       s:nocolor,      s:nocolor,          s:normal)
-    call s:sethl('@markup.raw.block',           s:fg,           s:bg_line,      s:nocolor,          s:normal)
+    call s:sethl('@markup.raw.block',           s:accent_alt,   s:nocolor,      s:nocolor,          s:normal)
 
     " LSP semantic tokens
     call s:sethl('@lsp.type.enumMember',        s:constant,     s:nocolor,      s:nocolor,          s:normal)
@@ -371,10 +331,10 @@ call s:sethl('DiagnosticUnderlineWarn',     s:nocolor,      s:nocolor,      s:wa
 call s:sethl('DiagnosticUnderlineInfo',     s:nocolor,      s:nocolor,      s:info,             s:undercurl)
 call s:sethl('DiagnosticUnderlineHint',     s:nocolor,      s:nocolor,      s:hint,             s:undercurl)
 
-call s:sethl('DiagnosticVirtualTextError',  s:err,          s:bg,           s:nocolor,          s:normal)
-call s:sethl('DiagnosticVirtualTextWarn',   s:warn,         s:bg,           s:nocolor,          s:normal)
-call s:sethl('DiagnosticVirtualTextInfo',   s:info,         s:bg,           s:nocolor,          s:normal)
-call s:sethl('DiagnosticVirtualTextHint',   s:hint,         s:bg,           s:nocolor,          s:normal)
+call s:sethl_nobg('DiagnosticVirtualTextError',  s:err,          s:bg,           s:nocolor,          s:normal)
+call s:sethl_nobg('DiagnosticVirtualTextWarn',   s:warn,         s:bg,           s:nocolor,          s:normal)
+call s:sethl_nobg('DiagnosticVirtualTextInfo',   s:info,         s:bg,           s:nocolor,          s:normal)
+call s:sethl_nobg('DiagnosticVirtualTextHint',   s:hint,         s:bg,           s:nocolor,          s:normal)
 
 
 " Diff / git

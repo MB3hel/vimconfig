@@ -88,7 +88,7 @@ function SourceCustomColors(scheme)
     execute 'source ' . $HOME . '/.vimconfig/colors/' . a:scheme . '.vim'
 endfunction
 command -nargs=1 CustomColors call SourceCustomColors(<q-args>)
-CustomColors dark2026_alt
+CustomColors dark2026
 
 " Editing options
 set nowrap                                      " Disable line wrap
