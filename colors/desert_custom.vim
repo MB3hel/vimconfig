@@ -1,5 +1,10 @@
+" Modified version of the desert color scheme I used for a while
+" On some terminals (especially PuTTY) vim defaults are pretty much
+" unusable. Desert supported both a usable guicolors and non gui colors
+" out of the box. Lightly modified here based on preference
 
-colorscheme desert                              " Vim default is unreadable
+
+colorscheme desert                              " Vim default is unreadable on some terminals
 hi NonText ctermbg=NONE guibg=NONE              " Color for unused lines (no different)
 hi ColorColumn ctermbg=8 guibg=#4f5258          " Color for color column
 hi ColorColumn ctermfg=NONE guifg=NONE          " Text in color column retains color

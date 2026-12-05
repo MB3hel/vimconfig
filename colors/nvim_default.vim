@@ -1,3 +1,5 @@
+" Nvim color scheme (works in vim too) with a few modifications
+
 if has('nvim')
     colorscheme default
     
