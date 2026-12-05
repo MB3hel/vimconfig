@@ -124,15 +124,79 @@ endif
 set tags=./tags;,tags;
 
 " Cursor settings
-if has("nvim")
-    " nvim uses guicorsor not escapes to the terminal
-    set guicursor=n-v-c-sm:block,i-ci-ve-r-cr-o:ver25,t:block-blinkon500-blinkoff500-TermCursor
+if $IN_PUTTY == '1'
+    " Fallback that works in PuTTY which doesn't support DECSCUSR 
+    " In PuTTY the only dyanmic cursor control which works is
+    " \e[=1c -> normal cursor
+    " \e[=2c -> big cursor
+    " Normal cursor is whatever is selected in the GUI (I assume line cursor
+    " in this vimrc)
+    " Big cursor is always block. Thus if configured correctly, vim can
+    " switch between block and line in PuTTY this way
+    if has("nvim")
+        set guicursor=
+    else
+        let &t_SI = ""
+        let &t_EI = ""
+    endif
+   
+    function! s:SendRawCursor(str)
+        if exists('*echoraw')
+            " Vim 8.2+ and this method works on windows too
+            call echoraw(a:str)
+            redraw!
+        elseif has('nvim')
+            " nvim doesn't supoort echoraw
+            " NOTE: deferred using vim.schedule due to order of operations
+            " issues
+            " NOTE: using mode not redraw in nvim b/c redraw is only internal
+            " state in nvim, but mode will force full termainl redraw
+            let l:esc = nr2char(27)
+            let l:lua_str = substitute(a:str, '<Esc>', l:esc, 'g')
+            call luaeval('vim.schedule(function() vim.api.nvim_chan_send(2, _A); vim.cmd("mode") end)', l:lua_str)
+        else
+            " Non-windows fallback for vim before 8.0
+            if has('unix') && filewritable('/dev/tty')
+                call writefile([a:str], '/dev/tty', 'b')
+            endif
+            redraw!
+        endif
+    endfunction
+
+    " nvim only supports DESCUSR and does not support vim's t_SI
+    " Since we need redraw too, it is easier to just use autocmd in both vim
+    " and nvim instead of fussing with t_** even in vim
+    augroup CursorShapePutty
+        " NOTE: Redraw is needed b/c until the cursor moves, PuTTY may not
+        " actually change the shape (the hide then show sequences used
+        " below were not always fixing this). Since vim controls the
+        " cursor, a vim redraw will repositoin it during the redraw in a
+        " way that makes PuTTY process the change (seemingly always)
+        
+        " At startup (like t_ti)
+        call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+
+        " Like t_SI
+        autocmd ModeChanged *:i* call s:SendRawCursor("\<Esc>[=1c\<Esc>[?25l\<Esc>[?25h")
+        
+        " Like t_EI
+        autocmd ModeChanged i*:* call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+
+        " At exit (like t_te)
+        autocmd VimLeave * call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+    augroup END
 else
-    " vim uses escapes to the terminal
-    let &t_SI = "\e[6 q"                            " Insert mode solid line
-    let &t_EI = "\e[2 q"                            " Normal mode solid block
-    let &t_te = &t_te . "\e[0 q"                    " Restore to terminal's default cursor on exit
-    let &t_ti = &t_ti . "\e[2 q"                    " Same as normal mode on vim start
+    " Use standard DECSCUSR settings supported by almost all modern terminals
+    if has("nvim")
+        " nvim uses guicorsor not escapes to the terminal
+        set guicursor=n-v-c-sm:block,i-ci-ve-r-cr-o:ver25,t:block-blinkon500-blinkoff500-TermCursor
+    else
+        " vim uses escapes to the terminal
+        let &t_SI = "\e[6 q"                        " Insert mode solid line
+        let &t_EI = "\e[2 q"                        " Normal mode solid block
+        let &t_te = &t_te . "\e[0 q"                " Restore to terminal's default cursor on exit
+        let &t_ti = &t_ti . "\e[2 q"                " Same as normal mode on vim start
+    endif
 endif
 
 " netrw settings
