@@ -79,3 +79,7 @@ Vim inside PuTTY has some "fun" quirks
 
     - NOTE: tmux will break this. TODO: Fix
 
+- Colors: Even though PuTTY supports 256 colors (and this config will respond correctly), tmux
+  inside PuTTY doesn't always handle this proprely if the terminal type in PuTTY is set to xterm.
+  Setting it to xterm-256color is usually required inside tmux for vim to be able to configure
+  colors properly (tmux won't handle it right otherwise)
