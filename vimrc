@@ -139,12 +139,37 @@ if $IN_PUTTY == '1'
         let &t_SI = ""
         let &t_EI = ""
     endif
-   
+  
+    if has('nvim')
+lua << EOF
+        local function nvim_send_raw_cursor(str)
+            vim.api.nvim_chan_send(2, str)
+            vim.cmd("mode")
+            if vim.env.TMUX then
+                vim.defer_fn(function() vim.fn.system("tmux refresh-client") end, 100)
+            end
+        end
+        _G.NvimSendRawCursor = nvim_send_raw_cursor
+EOF
+    endif
+
     function! s:SendRawCursor(str)
+        " Modify the given escape sequence in tmux to make tmux pass them up
+        " tmux passes things it understands like DESCUSR sequences, but not
+        " custom ones like are used for PuTTY here
+        let l:mod_str = a:str
+        if exists('$TMUX')
+            let l:mod_str = "\<Esc>Ptmux;" . substitute(l:mod_str, "\<Esc>", "\<Esc>\<Esc>", 'g') . "\<Esc>\\"
+        endif
+
+        " Send the sequence to the terminal
         if exists('*echoraw')
             " Vim 8.2+ and this method works on windows too
-            call echoraw(a:str)
+            call echoraw(l:mod_str)
             redraw!
+            if exists('$TMUX')
+                call system('tmux refresh-client')
+            endif
         elseif has('nvim')
             " nvim doesn't supoort echoraw
             " NOTE: deferred using vim.schedule due to order of operations
@@ -152,14 +177,18 @@ if $IN_PUTTY == '1'
             " NOTE: using mode not redraw in nvim b/c redraw is only internal
             " state in nvim, but mode will force full termainl redraw
             let l:esc = nr2char(27)
-            let l:lua_str = substitute(a:str, '<Esc>', l:esc, 'g')
-            call luaeval('vim.schedule(function() vim.api.nvim_chan_send(2, _A); vim.cmd("mode") end)', l:lua_str)
+            let l:lua_str = substitute(l:mod_str, '<Esc>', l:esc, 'g')
+            echom "LUA STR: " . l:lua_str
+            call luaeval('vim.schedule(function() NvimSendRawCursor(_A) end)', l:lua_str)
         else
             " Non-windows fallback for vim before 8.0
             if has('unix') && filewritable('/dev/tty')
-                call writefile([a:str], '/dev/tty', 'b')
+                call writefile([l:mod_str], '/dev/tty', 'b')
             endif
             redraw!
+            if exists('$TMUX')
+                call system('tmux refresh-client')
+            endif
         endif
     endfunction
 
