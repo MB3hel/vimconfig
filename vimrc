@@ -142,18 +142,20 @@ if $IN_PUTTY == '1'
   
     if has('nvim')
 lua << EOF
-        local function nvim_send_raw_cursor(str)
+        local function nvim_send_raw_cursor(str, do_redraw)
             vim.api.nvim_chan_send(2, str)
-            vim.cmd("mode")
-            if vim.env.TMUX then
-                vim.defer_fn(function() vim.fn.system("tmux refresh-client") end, 100)
+            if do_redraw then
+                vim.cmd("mode")
+                if vim.env.TMUX then
+                    vim.defer_fn(function() vim.fn.system("tmux refresh-client") end, 100)
+                end
             end
         end
         _G.NvimSendRawCursor = nvim_send_raw_cursor
 EOF
     endif
 
-    function! s:SendRawCursor(str)
+    function! s:SendRawCursor(str, do_redraw)
         " Modify the given escape sequence in tmux to make tmux pass them up
         " tmux passes things it understands like DESCUSR sequences, but not
         " custom ones like are used for PuTTY here
@@ -164,11 +166,13 @@ EOF
 
         " Send the sequence to the terminal
         if exists('*echoraw')
-            " Vim 8.2+ and this method works on windows too
+            " Vim 8.2+ and this method should work on windows too
             call echoraw(l:mod_str)
-            redraw!
-            if exists('$TMUX')
-                call system('tmux refresh-client')
+            if a:do_redraw
+                redraw!
+                if exists('$TMUX')
+                    call system('tmux refresh-client')
+                endif
             endif
         elseif has('nvim')
             " nvim doesn't supoort echoraw
@@ -179,15 +183,17 @@ EOF
             let l:esc = nr2char(27)
             let l:lua_str = substitute(l:mod_str, '<Esc>', l:esc, 'g')
             echom "LUA STR: " . l:lua_str
-            call luaeval('vim.schedule(function() NvimSendRawCursor(_A) end)', l:lua_str)
+            call luaeval('vim.schedule(function() NvimSendRawCursor(_A[1], _A[2]) end)', [l:lua_str, a:do_redraw])
         else
             " Non-windows fallback for vim before 8.0
             if has('unix') && filewritable('/dev/tty')
                 call writefile([l:mod_str], '/dev/tty', 'b')
             endif
-            redraw!
-            if exists('$TMUX')
-                call system('tmux refresh-client')
+            if a:do_redraw
+                redraw!
+                if exists('$TMUX')
+                    call system('tmux refresh-client')
+                endif
             endif
         endif
     endfunction
@@ -203,16 +209,16 @@ EOF
         " way that makes PuTTY process the change (seemingly always)
         
         " At startup (like t_ti)
-        call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+        call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:false)
 
         " Like t_SI
-        autocmd ModeChanged *:i* call s:SendRawCursor("\<Esc>[=1c\<Esc>[?25l\<Esc>[?25h")
+        autocmd ModeChanged *:i* call s:SendRawCursor("\<Esc>[=1c\<Esc>[?25l\<Esc>[?25h", v:true)
         
         " Like t_EI
-        autocmd ModeChanged i*:* call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+        autocmd ModeChanged i*:* call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:true)
 
         " At exit (like t_te)
-        autocmd VimLeave * call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h")
+        autocmd VimLeave * call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:false)
     augroup END
 else
     " Use standard DECSCUSR settings supported by almost all modern terminals
