@@ -4,6 +4,9 @@ import argparse
 
 ####################################################################################################
 # Google AI Overview Generated
+# Takes a GUI color hex code and finds the closest terminal 16 and 8 color code
+# Used to make my color schemes that are designed for 256color terminals to at least be legible
+# if I attach from a 16-color or 8-color terminal
 ####################################################################################################
 
 
