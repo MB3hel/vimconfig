@@ -224,7 +224,10 @@ else
     " Use standard DECSCUSR settings supported by almost all modern terminals
     if has("nvim")
         " nvim uses guicorsor not escapes to the terminal
-        set guicursor=n-v-c-sm:block,i-ci-ve-r-cr-o:ver25,t:block-blinkon500-blinkoff500-TermCursor
+        set guicursor=n-v-c-sm:block,i-ci-ve-r-cr-o:ver25
+        if has('nvim-0.11')
+            set guicursor+=t:block-blinkon500-blinkoff500-TermCursor
+        endif
     else
         " vim uses escapes to the terminal
         let &t_SI = "\e[6 q"                        " Insert mode solid line

@@ -81,33 +81,48 @@ require('cmp').setup {
 --------------------------------------------------------------------------------
 -- Setup of language servers and autocomplete
 --------------------------------------------------------------------------------
+
+-- Wrapper to enable different servers b/c I'm stuck with nvim 0.10 even on latest
+-- RHEL (10 at time of writing) for now. So... use deprecated things I guess
+local function setup_lsp(server, opts)
+    opts = opts or {}
+    if vim.fn.has("nvim-0.11") == 1 then
+        -- Actually supported API
+        vim.lsp.config(server, opts)
+        vim.lsp.enable(server)
+    else
+        -- Fallback to deprecated API and configs. Gamble if these work, but better than nothing
+        local ok, lspconfig = pcall(require, "lspconfig")
+        if ok and lspconfig[server] then
+            lspconfig[server].setup(opts)
+        end
+    end
+end
+
 -- pyright (python)
 if vim.fn.executable('basedpyright-langserver') == 1 then
-    vim.lsp.config('basedpyright', {
+    setup_lsp('basedpyright', {
         capabilities = require('cmp_nvim_lsp').default_capabilities()
     })
-    vim.lsp.enable('basedpyright')
 elseif vim.fn.executable('pyright-langserver') == 1 then
-    vim.lsp.config('pyright', {
+    setup_lsp('pyright', {
         capabilities = require('cmp_nvim_lsp').default_capabilities()
     })
-    vim.lsp.enable('pyright')
 end
 
 
 -- clangd (c, c++)
 if vim.fn.executable('clangd') == 1 then
-    vim.lsp.config('clangd', {
+    setup_lsp('clangd', {
         capabilities = require('cmp_nvim_lsp').default_capabilities(),
         cmd = { 'clangd', '--header-insertion=never' }
     })
-    vim.lsp.enable('clangd')
 end
 
 
 -- rust-analyzer (rust)
 if vim.fn.executable('rust-analyzer') == 1 then
-    vim.lsp.config('rust_analyzer', {
+    setup_lsp('rust_analyzer', {
         capabilities = require('cmp_nvim_lsp').default_capabilities(),
         settings = {
             ['rust-analyzer'] = {
@@ -115,10 +130,10 @@ if vim.fn.executable('rust-analyzer') == 1 then
             }
         },
     })
-    vim.lsp.enable('rust_analyzer')
 end
 
 -- Helper command to toggle inlay type hints
+-- TODO: Probably broken on 0.10
 vim.api.nvim_create_user_command(
     "LspInlayHintToggle",
     function()
