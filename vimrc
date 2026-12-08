@@ -182,7 +182,6 @@ EOF
             " state in nvim, but mode will force full termainl redraw
             let l:esc = nr2char(27)
             let l:lua_str = substitute(l:mod_str, '<Esc>', l:esc, 'g')
-            echom "LUA STR: " . l:lua_str
             call luaeval('vim.schedule(function() NvimSendRawCursor(_A[1], _A[2]) end)', [l:lua_str, a:do_redraw])
         else
             " Non-windows fallback for vim before 8.0
@@ -197,25 +196,15 @@ EOF
             endif
         endif
     endfunction
-
-    " nvim only supports DESCUSR and does not support vim's t_SI
-    " Since we need redraw too, it is easier to just use autocmd in both vim
-    " and nvim instead of fussing with t_** even in vim
     augroup CursorShapePutty
-        " NOTE: Redraw is needed b/c until the cursor moves, PuTTY may not
-        " actually change the shape (the hide then show sequences used
-        " below were not always fixing this). Since vim controls the
-        " cursor, a vim redraw will repositoin it during the redraw in a
-        " way that makes PuTTY process the change (seemingly always)
-        
         " At startup (like t_ti)
         call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:false)
 
         " Like t_SI
-        autocmd ModeChanged *:i* call s:SendRawCursor("\<Esc>[=1c\<Esc>[?25l\<Esc>[?25h", v:true)
+        autocmd InsertEnter * call s:SendRawCursor("\<Esc>[=1c\<Esc>[?25l\<Esc>[?25h", v:true)
         
         " Like t_EI
-        autocmd ModeChanged i*:* call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:true)
+        autocmd InsertLeave * call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:true)
 
         " At exit (like t_te)
         autocmd VimLeave * call s:SendRawCursor("\<Esc>[=2c\<Esc>[?25l\<Esc>[?25h", v:false)
