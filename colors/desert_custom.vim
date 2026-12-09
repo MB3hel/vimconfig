@@ -11,8 +11,10 @@ hi ColorColumn ctermfg=NONE guifg=NONE          " Text in color column retains c
 hi Visual ctermbg=8 guibg=#4f5258               " Selected text background color
 hi Visual ctermfg=NONE guifg=NONE cterm=NONE    " Selected text retains foreground color
 hi StatusLine term=bold,reverse                 " Default colors (older versions don't match)
-hi StatusLine ctermfg=236 ctermbg=144           " Default colors (older versions don't match)
-hi StatusLine guifg=#333333 guibg=#c2bfa5       " Default colors (older versions don't match)
+hi StatusLine cterm=bold,reverse                " Default colors (older versions don't match)
+hi StatusLine gui=bold,reverse                  " Default colors (older versions don't match)
+hi StatusLine ctermbg=236 ctermfg=144           " Default colors (older versions don't match)
+hi StatusLine guibg=#333333 guifg=#c2bfa5       " Default colors (older versions don't match)
 
 " nvim specific color scheme tweaks
 if has('nvim')
