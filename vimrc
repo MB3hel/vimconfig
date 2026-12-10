@@ -109,6 +109,14 @@ set ttimeoutlen=50                              " Match nvim default ttimeoutlen
 set belloff=all                                 " No terminal bell
 set nobackup                                    " Don't automatically make backup files
 
+" Due to bug in recent vim (9.1) on windows
+" Both unnamed and unnamedplus are the same on windows anyway
+" But only impacts unnamedplus. Only do this on windows b/c they differ
+" elsewhere
+if has('win32') || has('win64')
+    set clipboard=unnamed
+endif
+
 " Indentation
 call IndentSpaces(4)                            " Default to 4 space indentation
 set smartindent                                 " Preserve indent
