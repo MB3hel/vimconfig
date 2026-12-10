@@ -107,6 +107,7 @@ set timeoutlen=1000                             " Match nvim default timeoutlen
 set ttimeout                                    " Enable ttimeout (match nvim defaults)
 set ttimeoutlen=50                              " Match nvim default ttimeoutlen
 set belloff=all                                 " No terminal bell
+set nobackup                                    " Don't automatically make backup files
 
 " Indentation
 call IndentSpaces(4)                            " Default to 4 space indentation
