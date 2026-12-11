@@ -78,6 +78,14 @@ endif
 if $TERM != 'linux'
     set termguicolors                           " Use GUI colors always (unless we know term can't)
                                                 " Disable in overrides if terminal doesn't support
+    " When using termguicolors, terminals inside vim use these colors
+    " These match tango theme I typically use in terminal emulators
+    let g:terminal_ansi_colors = [
+      \ '#2e3436', '#cc0000', '#4e9a06', '#c4a000',
+      \ '#3468a4', '#75507b', '#06989a', '#d3d7cf',
+      \ '#555753', '#ef2929', '#8ae234', '#fce94f',
+      \ '#729fcf', '#ad7fa8', '#34e2e2', '#eeeeec'
+      \ ]
 endif
 if &t_Co < 16 && $TERM != 'linux'
     set t_Co=16                                 " Allow 16 ANSI colors unless we know the terminal can't
@@ -114,6 +122,8 @@ set ttimeout                                    " Enable ttimeout (match nvim de
 set ttimeoutlen=50                              " Match nvim default ttimeoutlen
 set belloff=all                                 " No terminal bell
 set nobackup                                    " Don't automatically make backup files
+set splitright                                  " Split new window to the right
+set splitbelow                                  " Split new window to the bottom
 
 " Due to bug in recent vim (9.1) on windows
 " Both unnamed and unnamedplus are the same on windows anyway
