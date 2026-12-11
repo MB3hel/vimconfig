@@ -44,6 +44,8 @@ command UseDefaultBg call DefaultBg()
 if exists(":tcd")
     cnoreabbrev <expr> tcd getcmdtype() == ':' && getcmdline() ==# 'tcd' ? 'silent tcd' : 'tcd'
 endif
+cnoreabbrev <expr> lcd getcmdtype() == ':' && getcmdline() ==# 'lcd' ? 'silent lcd' : 'lcd'
+cnoreabbrev <expr> cd getcmdtype() == ':' && getcmdline() ==# 'cd' ? 'silent cd' : 'cd'
 " --------------------------------------------------------------------------------------------------
 
 
