@@ -1,5 +1,8 @@
 " Nvim color scheme (works in vim too) with a few modifications
-
+if exists("syntax_on")
+    syntax reset
+endif
+highlight! clear
 if has('nvim')
     colorscheme default
     
@@ -7,10 +10,6 @@ if has('nvim')
     hi normal guibg=NvimDarkGrey1
 else
     " Vim format export obtained from https://gist.github.com/gcanat/3e397f414ed64a1c58efcac32a33a252
-    if exists("syntax_on")
-        syntax reset
-    endif
-    highlight clear
     set background=dark
     let g:colors_name = "neovim_default"
 

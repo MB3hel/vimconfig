@@ -155,7 +155,7 @@ let s:diff_chg    = { 'guicolor': '#2a2a4a',   'term256color': '236', 'term16col
 if exists("syntax_on")
     syntax reset
 endif
-highlight clear
+highlight! clear
 set background=dark
 execute 'source' expand('<sfile>:p:h') . '/nvim_default.vim'
 let g:colors_name = "dark2026_alt"

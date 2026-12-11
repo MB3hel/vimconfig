@@ -3,7 +3,10 @@
 " unusable. Desert supported both a usable guicolors and non gui colors
 " out of the box. Lightly modified here based on preference
 
-
+if exists("syntax_on")
+    syntax reset
+endif
+highlight! clear
 colorscheme desert                              " Vim default is unreadable on some terminals
 hi NonText ctermbg=NONE guibg=NONE              " Color for unused lines (no different)
 hi ColorColumn ctermbg=8 guibg=#4f5258          " Color for color column
