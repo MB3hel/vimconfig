@@ -40,6 +40,10 @@ command -nargs=1 IndentTabs call IndentTabs(<q-args>)
 " use default terminal bg color instead of having vim replace
 command UseDefaultBg call DefaultBg()
 
+" Automatically make tcd silent to avoid dealing with hit enter prompts
+if exists(":tcd")
+    cnoreabbrev <expr> tcd getcmdtype() == ':' && getcmdline() ==# 'tcd' ? 'silent tcd' : 'tcd'
+endif
 " --------------------------------------------------------------------------------------------------
 
 
