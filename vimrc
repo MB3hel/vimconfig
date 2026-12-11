@@ -117,6 +117,15 @@ if has('win32') || has('win64')
     set clipboard=unnamed
 endif
 
+" Disable hit enter prompts on versions where this is possible
+" Works on vim 9.1+ and nvim 0.11+. But the hit-enter/wait part is actually
+" ignored on nvim 0.12+ when using ui2 (options have no impact, but are not
+" harmful here so keep for other versions)
+if exists('&messagesopt')
+    set messagesopt+=wait:0
+    set messagesopt-=hit-enter
+endif
+
 " Indentation
 call IndentSpaces(4)                            " Default to 4 space indentation
 set smartindent                                 " Preserve indent
