@@ -141,4 +141,10 @@ vim.api.nvim_create_user_command(
     end,
     { desc = "Toggles language server inlay hints" }
 )
+
+-- Helper command to run formatter
+-- TODO: Probably broken on 0.10
+vim.api.nvim_create_user_command("LspFormat", function()
+  vim.lsp.buf.format({ async = true })
+end, { desc = "Format current buffer with LSP" })
 --------------------------------------------------------------------------------
