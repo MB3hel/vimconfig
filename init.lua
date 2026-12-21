@@ -147,4 +147,16 @@ vim.api.nvim_create_user_command(
 vim.api.nvim_create_user_command("LspFormat", function()
   vim.lsp.buf.format({ async = true })
 end, { desc = "Format current buffer with LSP" })
+
+-- Helper command to organize imports
+-- TODO: Probably broken on 0.10
+local function lsp_organize_imports()
+end
+
+vim.api.nvim_create_user_command("LspOrganizeImports", function()
+  vim.lsp.buf.code_action({
+    context = { only = { "source.organizeImports" } },
+    apply = true,
+  })
+end, { desc = "Organize imports via LSP" })
 --------------------------------------------------------------------------------
