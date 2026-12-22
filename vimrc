@@ -125,6 +125,10 @@ set nobackup                                    " Don't automatically make backu
 set splitright                                  " Split new window to the right
 set splitbelow                                  " Split new window to the bottom
 
+" Unmap F1 as help (too easy to hit next to Esc)
+noremap <F1> <Nop>
+inoremap <F1> <Nop>
+
 " Due to bug in recent vim (9.1) on windows
 " Both unnamed and unnamedplus are the same on windows anyway
 " But only impacts unnamedplus. Only do this on windows b/c they differ
