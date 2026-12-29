@@ -263,6 +263,8 @@ endif
 " making everything unusable
 " let g:netrw_banner=0
 let g:netrw_liststyle=3                         " Tree style
+let g:netrw_sort_by = "name"                    " Sort by name
+let g:netrw_sort_sequence = '[\/]$,*'           " Puts folders before files
 
 " Custom & remapped commands
 command Lex Lexplore 20                         " Lex will use width 20 by default
